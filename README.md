@@ -54,20 +54,18 @@ The general procedure to build the User Sync Tool is the same across platforms. 
 prerequisites that must be met before following these instructions. Refer to the notes for your platform and return here
 to learn how to build the Sync Tool from source.
 
-**NOTE:** Python 3.9 is required on all platforms.
+**NOTE:** Python 3.10 or newer is required. Release builds use Python 3.12.
 
 1. Clone this repository `git clone https://github.com/adobe-apiplatform/user-sync.py.git`
-2. Create a new Python 3.6 virtual environment `python -m venv /path/to/venv` (note: your system may prompt you to install
+2. Create a Python 3.12 virtual environment `python -m venv /path/to/venv` (note: your system may prompt you to install
    additional packages before creating the virtual environment)
 3. Activate the environment `source /path/to/venv/bin/activate` (or `.\path\to\venv\Scripts\activate` on Windows)
 4. `cd` to the `user-sync.py` directory
 5. Install the Okta client wheel `pip install external/okta-0.0.3.1-py2.py3-none-any.whl`
 6. Install the Sign client `pip install ./sign_client`
-7. Install the sync tool locally
-    1. `pip install -e .`
-    2. `pip install -e .[test]`
-    3. `pip install -e .[setup]`
-8. Create the build by running `make`
+7. Install the sync tool and its test dependencies locally: `pip install -e ".[test]"`
+8. Run tests directly with `python -m pytest`.
+9. Create the build by running `make`
 
 If the Sync Tool was built successfully, then the executable can be found in the `dist/` directory. The binary will be named
 `user-sync` or `user-sync.exe` depending on platform.

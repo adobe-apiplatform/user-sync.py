@@ -64,3 +64,15 @@ primary_group_rules:
 # Notes
 
 * **Sign Sync:** Cache funtionality is disabled for the time being
+* Update PyCryptodome from 3.9.7 to 3.24.1, including the fix for CVE-2023-52323.
+  Remain on the 3.x series to preserve existing encrypted-key output defaults.
+  Rocky Linux builds now install the version specified by the application instead
+  of preinstalling an older version.
+* Update Sign client HTTP dependencies to Requests 2.34.2+ and aiohttp 3.14.5+,
+  and require urllib3 2.8.0+ in User Sync.
+* Update schema to 0.7.8, use Python's standard-library configparser, and replace
+  deprecated pytest-runner setup hooks with an explicit setuptools 84.2.1+ build
+  backend. Python 3.10 or newer is now required; release builds use Python 3.12.
+* UMAPI client cryptography/PyJWT constraints remain blocked on an upstream client
+  release. The legacy Okta SDK and connector remain unchanged and are outside the
+  scope of this update.

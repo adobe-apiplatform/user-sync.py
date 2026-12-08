@@ -25,15 +25,15 @@ with open('user_sync/version.py') as f:
     exec(f.read(), version_namespace)
 
 test_deps = ['mock', 'pytest', 'pytest-cov']
-setup_deps = ['pytest-runner']
 
 setup(name='user-sync',
       version=version_namespace['__version__'],
       description='Application for synchronizing customer directories with the Adobe Enterprise Admin Console',
       classifiers=[
           'Development Status :: 5 - Production/Stable',
-          'Programming Language :: Python :: 3.5',
-          'Programming Language :: Python :: 3.6',
+          'Programming Language :: Python :: 3.10',
+          'Programming Language :: Python :: 3.11',
+          'Programming Language :: Python :: 3.12',
           'License :: OSI Approved :: MIT License',
           'Intended Audience :: Developers',
           'Intended Audience :: System Administrators',
@@ -42,22 +42,22 @@ setup(name='user-sync',
       maintainer='Andrew Dorton',
       maintainer_email='adorton@adobe.com',
       license='MIT',
+      python_requires='>=3.10',
       packages=find_packages(),
       install_requires=[
           'keyring',
           'keyrings.cryptfile',
           'okta==0.0.3.1',
           'psutil',
-          'pycryptodome==3.9.7',
+          'pycryptodome==3.24.1',
           'ldap3',
           'PyYAML',
           'umapi-client~=3.0.1',
           'click',
           'click-default-group',
-          'configparser==3.7.4',
-          'schema==0.7.2',
+          'schema~=0.7.8',
           'sign-client~=0.2.1',
-          'setuptools~=72.1.0',
+          'urllib3>=2.8.0,<3',
       ],
       extras_require={
           ':sys_platform=="linux" or sys_platform=="linux2"': [
@@ -71,10 +71,7 @@ setup(name='user-sync',
               'pywin32'
           ],
           'test': test_deps,
-          'setup': setup_deps,
       },
-      setup_requires=setup_deps,
-      tests_require=test_deps,
       entry_points={
           'console_scripts': [
               'user_sync = user_sync.app:main'

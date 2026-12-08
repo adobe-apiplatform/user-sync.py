@@ -50,5 +50,8 @@ def test_encrypt_and_decrypt_file(test_resources):
     passphrase = 'password'
     encrypted = encrypt_file(passphrase, private_key)
     assert encrypted != original
-    decrypted = decrypt_file(passphrase, private_key)
+    encrypted_key = test_resources['priv_key_enc']
+    with open(encrypted_key, 'w') as f:
+        f.write(encrypted)
+    decrypted = decrypt_file(passphrase, encrypted_key)
     assert decrypted == original
