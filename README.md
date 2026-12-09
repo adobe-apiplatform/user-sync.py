@@ -36,6 +36,10 @@ Full installation instructions can be found [here](https://adobe-apiplatform.git
 * On Linux systems, the executable is named `user-sync`.
 * On Windows systems, the executable is named `user-sync.exe`.
 
+Starting with v2.11.1, Windows archives are published directly by the release
+workflow alongside Linux archives. Windows executables are unsigned because the
+previous signing service has been retired.
+
 After downloading and extracting the tool, verify the tool will work on your system:
 
 * `$ ./user-sync --version` (or `> ./user-sync.exe --version`) 

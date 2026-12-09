@@ -206,7 +206,6 @@ jobs:
         body_path: .changelog/latest.md
         draft: false
         prerelease: false
-        # Windows builds are intentionally excluded; they're signed and uploaded by an internal build server
         files: |
           artifacts/examples/*
           artifacts/examples-tar/*
@@ -218,3 +217,5 @@ jobs:
           artifacts/rocky8-noext/*
           artifacts/rocky9/*
           artifacts/rocky9-noext/*
+          artifacts/windows/*
+          artifacts/windows-noext/*
