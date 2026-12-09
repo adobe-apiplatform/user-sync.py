@@ -29,3 +29,24 @@ The theme is installed as a submodule, so after cloning, you must update it or e
 ```
 $ git submodule update --init --recursive
 ```
+
+## Build and publication
+
+Use Hugo **Extended 0.131.0**, matching CI, and the theme revision recorded in the
+submodule. Extended is required to compile the theme's SCSS. To run the production
+build locally:
+
+```
+$ hugo --minify
+```
+
+The `Publish User Guide` workflow runs this build for pull requests targeting
+`user-guide`, including fork pull requests, with read-only repository access.
+PR runs do not configure Pages, upload a deployment artifact, or deploy.
+Superseded builds for the same PR are cancelled.
+
+Pushes (including merged PRs) to `user-guide` automatically build and deploy
+`public` to the `github-pages` environment. Manual `workflow_dispatch` runs
+publish only when run on `user-guide`; other branches are skipped. Only the
+deployment job receives Pages and OIDC write permissions. Production runs share
+a concurrency group and do not cancel an active publication.
