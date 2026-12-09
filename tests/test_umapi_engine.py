@@ -271,16 +271,46 @@ def test_get_directory_user_key(rule_processor):
     assert actual_result == 'federatedID,username@example.com,,email@example.com'
 
 
-def test_get_umapi_user_key(rule_processor):
+@pytest.mark.parametrize('identity_type', ['federatedID', 'unknown'])
+def test_get_umapi_user_key(rule_processor, identity_type):
     mock_umapi_user_dict = {
         'email': 'email@example.com',
         'username': 'username@example.com',
         'domain': 'example.com',
-        'type': 'federatedID'
+        'type': identity_type
     }
 
     actual_result = rule_processor.get_umapi_user_key(mock_umapi_user_dict)
-    assert actual_result == 'federatedID,username@example.com,,email@example.com'
+    assert actual_result == f'{identity_type},username@example.com,,email@example.com'
+
+
+@pytest.mark.parametrize('exclude_unknown', [False, True])
+def test_unknown_umapi_user_does_not_block_updates(rule_processor, get_mock_user, exclude_unknown):
+    rp = rule_processor
+    rp.options['update_user_info'] = True
+    rp.exclude_identity_types = ['unknown'] if exclude_unknown else []
+    unknown_user = get_mock_user(
+        identifier='orphan', username='orphan', identity_type='unknown', is_umapi_user=True)
+    known_user = get_mock_user(identifier='known', is_umapi_user=True)
+    directory_user = get_mock_user(identifier='known', firstname='Updated first name')
+    rp.directory_user_index.add(directory_user)
+    rp.filtered_directory_user_index.add(directory_user)
+    connector = MockUmapiConnector()
+    connector.uses_business_id = False
+    connector.users = [unknown_user, known_user]
+    info = rp.get_umapi_info(None)
+
+    new_users, commands = rp.update_umapi_users_for_connector(info, connector)
+
+    assert new_users.data == []
+    assert len(commands) == 1
+    assert vars(commands[0])['user'] == known_user['email']
+    assert vars(commands[0])['do_list'] == [('update', {'firstname': 'Updated first name'})]
+    assert rp.primary_user_count == 2
+    assert rp.excluded_user_count == int(exclude_unknown)
+    unknown_key = 'unknown,orphan,example.com,orphan@example.com'
+    assert (unknown_key in rp.included_user_keys) == (not exclude_unknown)
+    assert info.get_umapi_user(email=unknown_user['email'], username='orphan') == unknown_user
 
 
 def test_get_user_key(rule_processor):
