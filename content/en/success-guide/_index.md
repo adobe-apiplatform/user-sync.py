@@ -6,7 +6,7 @@ url: '/en/success-guide/'
 bookFlatSection: true
 ---
 
-> Version 2.11.0, released 2024-12-12
+> Version 2.11.1, released 2026-12-08
 
 This document walks you through the steps needed to understand
 and setup the User Sync Tool.
