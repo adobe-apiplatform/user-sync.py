@@ -8,7 +8,7 @@ bookFlatSection: true
 
 # Adobe User Sync Tool
 
-> Version 2.11.0, released 2024-12-12
+> Version 2.11.1, released 2026-12-08
 
 ## Introduction
 

@@ -23,9 +23,9 @@ own Python environment, removing the requirement of an external Python
 interpreter.
 
 This build model also makes it possible for the UST to be built with newer
-versions of Python. The executable build currently runs with Python 3.9 (as of
-version 2.6.5). Older versions of Python are either no longer maintained, or are
-[nearing end-of-life](https://endoflife.date/python).
+versions of Python. Release builds currently use Python 3.12. Older versions of
+Python are either no longer maintained, or are [nearing
+end-of-life](https://endoflife.date/python).
 
 The User Sync Tool also has many new features unavailable in older versions.
 
@@ -63,8 +63,9 @@ not be able to provide support.
 The tool can also be built from source to run on unsupported platforms. See the
 [build
 instructions](https://github.com/adobe-apiplatform/user-sync.py#build-instructions)
-in the readme. Note that Python 3.9 is required to build the tool, which may
-need to be installed on the system (or built from source).
+in the readme. Note that Python 3.10 or newer is required to build the tool
+(release builds use Python 3.12), which may need to be installed on the system
+(or built from source).
 
 
 
