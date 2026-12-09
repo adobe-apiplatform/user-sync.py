@@ -12,6 +12,11 @@ def test_parse_valid():
     assert parse_identity_type('FEDERATEDid') == 'federatedID'
 
 
+@pytest.mark.parametrize('value', ['unknown', 'UNKNOWN', '  Unknown  '])
+def test_parse_unknown(value):
+    assert parse_identity_type(value) == 'unknown'
+
+
 def test_parse_invalid():
     with pytest.raises(AssertionException):
         parse_identity_type('federated_id')

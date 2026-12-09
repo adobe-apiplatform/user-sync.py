@@ -1,9 +1,14 @@
 import logging
+from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
+import yaml
 
+from user_sync.config.error import ConfigValidationError
 from user_sync.config.sign_sync import SignConfigLoader, connector_schema
 from user_sync.config.user_sync import DictConfig
+from user_sync.connector.connector_sign import SignConnector
 from user_sync.engine.common import AdobeGroup
 from user_sync.engine.sign import SignSyncEngine
 from user_sync.error import AssertionException
@@ -173,6 +178,101 @@ def test_connector_schema_credentials(credential):
         **credential,
     }
     assert connector_schema().validate(options) == options
+
+
+@pytest.fixture
+def load_sign_credentials(test_resources, modify_sign_config):
+    def load(credentials, org_name='primary'):
+        with open(test_resources['sign']) as f:
+            options = yaml.safe_load(f)
+        options.pop('integration_key')
+        options.update(credentials)
+        connector_path = Path(test_resources['sign']).with_name(f'connector-sign-{org_name}.yml')
+        with connector_path.open('w') as f:
+            yaml.safe_dump(options, f)
+        orgs = {'primary': test_resources['sign'], org_name: str(connector_path)}
+        config_path = modify_sign_config(['sign_orgs'], orgs, merge=False)
+        config = SignConfigLoader({'config_filename': config_path})
+        return config.get_target_options()[org_name]
+    return load
+
+
+@pytest.fixture
+def sign_credential_mocks(monkeypatch):
+    backend = MagicMock()
+    backend.name = 'test-keyring'
+    password = MagicMock(return_value='stored-api-key')
+    client = MagicMock()
+    monkeypatch.setattr('keyring.get_keyring', MagicMock(return_value=backend))
+    monkeypatch.setattr('keyring.get_password', password)
+    monkeypatch.setattr('user_sync.connector.connector_sign.SignClient', client)
+    monkeypatch.setattr('user_sync.connector.connector_sign.SignCache', MagicMock())
+    return password, client
+
+
+@pytest.mark.parametrize('org_name', ['primary', 'secondary'])
+@pytest.mark.parametrize('secure', [False, True])
+def test_sign_connector_credentials(load_sign_credentials, sign_credential_mocks, tmp_path, org_name, secure):
+    password, client = sign_credential_mocks
+    credentials = ({'secure_integration_key_key': 'AdobeSignCreds'} if secure
+                   else {'integration_key': 'plaintext-api-key'})
+    options = load_sign_credentials(credentials, org_name)
+
+    SignConnector(options, org_name, True, {}, {'path': str(tmp_path)})
+
+    client.assert_called_once()
+    assert client.call_args.kwargs['integration_key'] == ('stored-api-key' if secure else 'plaintext-api-key')
+    assert client.call_args.kwargs['admin_email'] == 'user@example.com'
+    assert client.call_args.kwargs['host'] == 'api.echosignstage.com'
+    if secure:
+        password.assert_called_once_with(service_name='AdobeSignCreds', username='user@example.com')
+    else:
+        password.assert_not_called()
+
+
+@pytest.mark.parametrize('stored_value', [None, ''])
+def test_sign_connector_missing_stored_credential(load_sign_credentials, sign_credential_mocks, tmp_path, stored_value):
+    password, client = sign_credential_mocks
+    password.return_value = stored_value
+    options = load_sign_credentials({'secure_integration_key_key': 'AdobeSignCreds'})
+
+    with pytest.raises(AssertionException, match='No value in secure storage') as error:
+        SignConnector(options, 'primary', True, {}, {'path': str(tmp_path)})
+
+    assert 'user@example.com' in str(error.value)
+    assert 'AdobeSignCreds' in str(error.value)
+    password.assert_called_once_with(service_name='AdobeSignCreds', username='user@example.com')
+    client.assert_not_called()
+
+
+def test_sign_connector_secure_storage_error(load_sign_credentials, sign_credential_mocks, tmp_path):
+    password, client = sign_credential_mocks
+    password.side_effect = RuntimeError('backend unavailable')
+    options = load_sign_credentials({'secure_integration_key_key': 'AdobeSignCreds'})
+
+    with pytest.raises(AssertionException, match='Error accessing secure storage: backend unavailable'):
+        SignConnector(options, 'primary', True, {}, {'path': str(tmp_path)})
+
+    client.assert_not_called()
+
+
+def test_sign_connector_conflicting_credentials(load_sign_credentials, sign_credential_mocks, tmp_path):
+    password, client = sign_credential_mocks
+    options = load_sign_credentials({'integration_key': 'plaintext-api-key'})
+    options['secure_integration_key_key'] = 'AdobeSignCreds'
+
+    with pytest.raises(AssertionException, match='cannot contain setting for both "integration_key" and "secure_integration_key_key"'):
+        SignConnector(options, 'primary', True, {}, {'path': str(tmp_path)})
+
+    password.assert_not_called()
+    client.assert_not_called()
+
+
+@pytest.mark.parametrize('org_name', ['primary', 'secondary'])
+@pytest.mark.parametrize('credentials', [{}, {'secure_integration_key': 'AdobeSignCreds'}])
+def test_sign_connector_invalid_credential_config(load_sign_credentials, org_name, credentials):
+    with pytest.raises(ConfigValidationError):
+        load_sign_credentials(credentials, org_name)
 
 
 def test_logging_config(default_sign_args):
