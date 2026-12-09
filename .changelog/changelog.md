@@ -1,5 +1,17 @@
 | tag     | date       | title                  |
 |---------|------------|------------------------|
+| v2.11.1 | 2026-12-08 | User Sync Tool v2.11.1 |
+
+# Fixes
+
+- #873 Handle "unknown" identity types
+- #874 Update CI config for modern runners
+- #875 Fix for windows credentials in the Sign client config
+
+---
+
+| tag     | date       | title                  |
+|---------|------------|------------------------|
 | v2.11.0 | 2024-12-12 | User Sync Tool v2.11.0 |
 
 # New Features
